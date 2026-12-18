@@ -28,6 +28,14 @@ $pdo->exec('CREATE TABLE boardConfig (id INTEGER PRIMARY KEY, macAddress TEXT)')
 $pdo->exec("INSERT INTO boardConfig VALUES (1,'AA:BB:CC:DD:EE:01'),(2,'AA:BB:CC:DD:EE:02')");
 $key = str_repeat('a', 64);
 $keys = array(1 => hash('sha256', $key));
+$compact = BoardCredential::generate();
+secureCheck(preg_match('/^[A-Za-z0-9_-]{28}$/D', $compact), 'ESP32 key format invalid.');
+$mixed = $keys + array(2 => hash('sha256', $compact));
+secureCheck(BoardCredential::boardId($compact, $mixed) === 2 && BoardCredential::boardId($key, $mixed) === 1, 'Mixed key formats failed.');
+denied(fn() => BoardCredential::resolve($pdo, $compact, 'AA:BB:CC:DD:EE:01', $mixed));
+foreach (array(substr($compact, 0, 27), str_repeat('!', 28)) as $invalid) {
+    secureCheck(BoardCredential::boardId($invalid, array(1 => hash('sha256', $invalid))) === null, 'Invalid compact key accepted.');
+}
 secureCheck((int)BoardCredential::resolve($pdo, $key, 'aa-bb-cc-dd-ee-01', $keys)['id'] === 1, 'Board key failed.');
 denied(fn() => BoardCredential::resolve($pdo, $key, 'AA:BB:CC:DD:EE:02', $keys));
 denied(fn() => BoardCredential::resolve($pdo, str_repeat('b', 64), 'AA:BB:CC:DD:EE:01', $keys));

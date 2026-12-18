@@ -2,9 +2,15 @@
 
 final class BoardCredential
 {
+    public static function generate(): string
+    {
+        // 21 bytes encode to 28 URL-safe characters, fitting the ESP32 char[30].
+        return strtr(base64_encode(random_bytes(21)), '+/', '-_');
+    }
+
     public static function boardId($token, array $hashes): ?int
     {
-        if (!is_string($token) || strlen($token) < 32) return null;
+        if (!is_string($token) || (strlen($token) < 32 && !preg_match('/^[A-Za-z0-9_-]{28}$/D', $token))) return null;
         $digest = hash('sha256', $token);
         foreach ($hashes as $id => $hash) {
             if ((int)$id > 0 && is_string($hash) && hash_equals($hash, $digest)) return (int)$id;
