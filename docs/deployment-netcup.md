@@ -21,7 +21,11 @@ These values can be configured as repository variables or repository secrets:
 - `NETCUP_SSH_PORT`: SSH port, defaults to `22`
 - `DEPLOY_PHP_BINARY`: preferred PHP binary on the hosting server. If it is not executable, the workflow falls back to common Plesk PHP paths and `php` from `PATH`.
 
-The web server root should point to the `public/` directory below this target path.
+The web server root must point to the `public/` directory below this target path.
+The target must already contain public/index.php and config/config.json with
+installFinished enabled. PHP and maintenance jobs must run as the deployment owner.
+The SSH host key is pinned in the workflow. On rotation, verify the replacement
+independently with Netcup before changing the pin. Never accept an unknown key automatically.
 
 ## Deployment behavior
 
@@ -43,6 +47,20 @@ only to this canonical webhook endpoint, not to additional allowlisted targets.
 - Can also be started manually via `Actions > Deploy to Netcup mds-git > Run workflow`.
 - Installs Composer production dependencies in GitHub Actions before upload.
 - Uses `tar`, `scp` and `ssh`; server-side `rsync` is not required.
-- Deletes deployed application files on the server that no longer exist in the repository while preserving runtime configuration and data.
-- Runs a PHP syntax check on the server with `DEPLOY_PHP_BINARY` after upload.
-- Keeps runtime data out of deployment: `.env`, `config.json`, `config/config.json`, SQL dumps, logs, status JSON files and OTA runtime files are excluded. Existing files below `var/ota/` remain in place; `public/ota/bin/` is copied aside before replacing `public/` and restored afterwards.
+- Only development can deploy. Before SSH, run regression tests, Composer audit,
+  release allowlist and negative tests. The package excludes docs, tests, installer,
+  simulator, local configuration, logs and OTA releases. New routes need explicit
+  approval in tools/deployment/package.py. Never store custom files in managed
+  directories app, bootstrap, vendor, tools, public or the retired docs tree.
+- Stage in a unique private directory. Lint with server PHP and validate existing OTA
+  files before switching. Restore previous trees on a handled switch error.
+  Keep public/ota/bin releases and private var data separate. Runtime directories
+  use 0700 and secrets use 0600. Static releases are public, not a secret store.
+
+Local release check after installing production dependencies (no SSH):
+
+```sh
+release=$(mktemp -d)
+python3 tools/deployment/package.py "$release/release.tar.gz"
+python3 -B tests/DeploymentTest.py "$release/release.tar.gz"
+```

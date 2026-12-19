@@ -12,7 +12,9 @@ Require all denied
 </FilesMatch>
 RewriteRule ^(?:src/)?logs(?:/|$) - [F,L,NC]
 
-RewriteRule ^(?:app|bootstrap|config|docs|tools|var|vendor)(?:/|$) - [F,L]
+RewriteRule (^|/)\.(?!well-known/) - [F,L]
+RewriteRule ^(?:app|bootstrap|config|docs|tools|tests|src|var|vendor)(?:/|$) - [F,L,NC]
+RewriteRule ^(?:composer\.(json|lock)|.*\.(key|pem|p12|sql|bak|log|md))$ - [F,L,NC]
 
 RewriteCond %{REQUEST_URI} !^/public/
 RewriteCond %{DOCUMENT_ROOT}/public%{REQUEST_URI} -f [OR]

@@ -162,7 +162,7 @@ class LogFileManager
 
     private static function prepareDirectory($logDirectory)
     {
-        if (!is_dir($logDirectory) && !@mkdir($logDirectory, 0775, true) && !is_dir($logDirectory)) {
+        if (!is_dir($logDirectory) && !@mkdir($logDirectory, 0700, true) && !is_dir($logDirectory)) {
             return false;
         }
         return is_writable($logDirectory);

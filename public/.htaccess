@@ -1,3 +1,4 @@
+Options -Indexes
 DirectoryIndex index.php
 
 <IfModule mod_passenger.c>
@@ -5,6 +6,9 @@ PassengerEnabled off
 </IfModule>
 
 RewriteEngine On
+RewriteRule (^|/)\.(?!well-known/) - [F,L]
+RewriteRule \.(?:bak|old|sql|key|pem|p12|log|csv|ini|swp|zip|gz)$ - [F,L,NC]
+RewriteRule ^ota/bin/(?!firmware\.(?:version|sha256|bin)$|V[0-9][A-Za-z0-9._-]*\.bin$|web/(?:[A-Za-z0-9_-][A-Za-z0-9_.-]*/)*[A-Za-z0-9_-][A-Za-z0-9_.-]*\.(?:bin|css|html|ico|js|json|sha256|tar|txt|version)$) - [F,L,NC]
 
 <FilesMatch "(?i)^(config(?:_template)?\.json|\.env(?:\..*)?)$">
 Require all denied

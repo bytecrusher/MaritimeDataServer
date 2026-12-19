@@ -40,7 +40,7 @@ register_shutdown_function(function () use ($scenario, $originalSessionId) {
         exit(1);
     }
 });
-$source = file_get_contents(__DIR__ . '/../public/login.php');
+$source = file_get_contents(__DIR__ . '/../app/Http/Pages/login.php');
 $start = strpos($source, '$error_msg = "";');
 $end = strpos($source, '$email_value = "";');
 if ($start === false || $end === false || $end <= $start) {

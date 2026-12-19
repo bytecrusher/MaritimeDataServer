@@ -127,8 +127,7 @@ if (isset($_POST["action"])) {
       $jsonData['defaultChartWindowDays'] = '7';
     }
     $jsonData['installFinished'] = true;
-    $jsonString = json_encode($jsonData, JSON_PRETTY_PRINT);
-    file_put_contents($path, $jsonString);
+    mds_write_config($path, $jsonData);
     $rtn = array("error"=>"false", "success_text"=>"Registration successful. User created.");
   }
   http_response_code(200);

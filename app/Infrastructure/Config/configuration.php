@@ -8,6 +8,7 @@
  */
 require_once(__DIR__ . '/../Logging/writeToLogFunction.func.php');
 require_once __DIR__ . '/../../Application/SecurityPolicy.php';
+require_once __DIR__ . '/writeConfig.php';
 
 class configuration {
     static $config_exist = null;
@@ -241,7 +242,7 @@ class configuration {
                 $defaultChartWindowDays = 7;
             }
             if (!is_dir($modernConfigDir)) {
-                mkdir($modernConfigDir, 0775, true);
+                mkdir($modernConfigDir, 0700, true);
             }
             self::$apiKey = $post['apiKey'];
             self::$demoMode = $post['demoMode'];
@@ -296,11 +297,7 @@ class configuration {
             $jsonData['imprintEmail'] = self::$imprintEmail;
             $jsonData['imprintPhone'] = self::$imprintPhone;
             $jsonData['googleSiteVerification'] = self::$googleSiteVerification;
-            $jsonString = json_encode($jsonData, JSON_PRETTY_PRINT);
-            // Write in the file
-            $fp = fopen($path, 'w');
-            fwrite($fp, $jsonString);
-            fclose($fp);
+            mds_write_config($path, $jsonData);
         } catch (PDOException $err) {
             writeToLogFunction::write_to_log("error code: " . $err->getCode(), $_SERVER["SCRIPT_FILENAME"]);
         }

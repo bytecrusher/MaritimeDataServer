@@ -75,7 +75,7 @@ class writeToLogFunction
         $logDirectory = $projectRoot . '/var/log';
 
         if (!is_dir($logDirectory) || !is_writable($logDirectory)) {
-            @mkdir($logDirectory, 0775, true);
+            @mkdir($logDirectory, 0700, true);
         }
         if (!is_dir($logDirectory) || !is_writable($logDirectory)) {
             error_log(

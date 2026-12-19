@@ -905,7 +905,7 @@ class NotificationService
     {
         $statusDirectory = dirname(self::STATUS_FILE);
         if (!is_dir($statusDirectory)) {
-            mkdir($statusDirectory, 0775, true);
+            mkdir($statusDirectory, 0700, true);
         }
         file_put_contents(self::STATUS_FILE, json_encode($status, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
     }

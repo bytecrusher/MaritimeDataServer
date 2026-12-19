@@ -2,6 +2,7 @@
 header('Content-Type: application/json; charset=utf-8');
 require_once dirname(__DIR__, 2) . "/app/Support/install_guard.func.php";
 mds_deny_finished_install(true);
+require_once dirname(__DIR__, 2) . '/app/Infrastructure/Config/writeConfig.php';
 
 $var_dbName = $var_dbUserName = $var_dbPassword = $pdo = $rtn = null;
 $var_dbHostName = "localhost";
@@ -55,14 +56,10 @@ if (isset($_POST["action"])) {
       if (!$importError) {
         $configDir = dirname(__FILE__, 2) . '/../config';
         if (!is_dir($configDir)) {
-          mkdir($configDir, 0775, true);
+          mkdir($configDir, 0700, true);
         }
         $path = $configDir . '/config.json';
-        if (!file_exists($path)) {
-          touch($path);
-        }
-
-        $jsonString = file_get_contents($path);
+        $jsonString = is_file($path) ? file_get_contents($path) : '{}';
         $jsonData = json_decode($jsonString, true);
         if (!is_array($jsonData)) {
           $jsonData = array();
@@ -71,8 +68,7 @@ if (isset($_POST["action"])) {
         $jsonData['dbName'] = $var_dbName;
         $jsonData['dbUser'] = $var_dbUserName;
         $jsonData['dbPassword'] = $var_dbPassword;
-        $jsonString = json_encode($jsonData, JSON_PRETTY_PRINT);
-        file_put_contents($path, $jsonString);
+        mds_write_config($path, $jsonData);
       }
 
     } else {

@@ -17,14 +17,14 @@ foreach (array("');alert(1);//", '"></input><script>alert(1)</script>', '</scrip
     }
 }
 $root = dirname(__DIR__);
-$form = file_get_contents($root . '/public/formSensors.php');
+$form = file_get_contents($root . '/app/Http/Pages/formSensors.php');
 $gate = strpos($form, 'if (!myFunctions::canUserEditSensor(');
 foreach (array('dbUpdateData::updateSensor(', 'dbUpdateData::updateSensorChannelModal(') as $write) {
     colorCheck($gate !== false && $gate < strpos($form, $write), 'Write before sensor authorization.');
 }
 colorCheck(strpos($form, 'mds_verify_csrf_token(') < $gate, 'Missing early CSRF check.');
 colorCheck(substr_count($form, 'mds_h(SensorColor::forDisplay(') === 4, 'Unescaped form color sink.');
-$internal = file_get_contents($root . '/public/internal.php');
+$internal = file_get_contents($root . '/app/Http/Pages/internal.php');
 colorCheck(str_contains($internal, 'data-chart-color="<?php echo htmlspecialchars('), 'Dashboard color must be an escaped data attribute, not executable JS.');
 $js = file_get_contents($root . '/public/assets/js/dashboard.js');
 colorCheck(str_contains($js, 'const chartColor = card.dataset.chartColor;'), 'Dashboard must read color as data.');
